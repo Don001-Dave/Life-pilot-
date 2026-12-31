@@ -1,0 +1,12 @@
+# secrets and build output: never commit these
+keystore/
+*.jks
+*.keystore
+keystore.properties
+local.properties
+.gradle/
+build/
+*.apk
+*.db
+__pycache__/
+.idea/

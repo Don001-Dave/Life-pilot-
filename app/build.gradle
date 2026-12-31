@@ -1,0 +1,54 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Release signing key comes from GitHub Secrets (never committed). Without it, the build falls back to debug signing.
+def ksFile = rootProject.file("keystore/lifepilot.jks")
+def ksPass = System.getenv("KEYSTORE_PASSWORD")
+def hasKey = ksFile.exists() && ksPass
+
+android {
+    namespace 'app.lifepilot.personal'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "app.lifepilot.personal"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    signingConfigs {
+        if (hasKey) {
+            release {
+                storeFile ksFile
+                storePassword ksPass
+                keyAlias 'lifepilot'
+                keyPassword ksPass
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig hasKey ? signingConfigs.release : signingConfigs.debug
+            minifyEnabled false
+            debuggable false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
